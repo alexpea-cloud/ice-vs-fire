@@ -385,9 +385,9 @@ function startMusic(){
 }
 const PENT=[62,65,67,69,72,74,77];
 // robotstemme (bruker norsk stemme hvis enheten har en)
-let VOX=null;function pickVox(){try{const v=speechSynthesis.getVoices();VOX=v.find(x=>/^en-GB/i.test(x.lang)&&/male|daniel|arthur|george|brian/i.test(x.name))||v.find(x=>/^en-(GB|US)/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null}catch(e){}}
+let VOX=null;function pickVox(){try{const v=speechSynthesis.getVoices();VOX=v.find(x=>/^(nb|no|nn)/i.test(x.lang))||null}catch(e){}}
 try{pickVox();speechSynthesis.onvoiceschanged=pickVox}catch(e){}
-function say(t,q){try{if(!soundOn)return;if(!VOX)pickVox();const u=new SpeechSynthesisUtterance(t);if(VOX){u.voice=VOX;u.lang=VOX.lang}else u.lang='en-GB';u.pitch=.05;u.rate=.92;u.volume=1;if(!q)speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function say(t,q){try{if(!soundOn)return;if(!VOX)pickVox();const u=new SpeechSynthesisUtterance(t);if(VOX){u.voice=VOX;u.lang=VOX.lang}else u.lang='nb-NO';u.pitch=.05;u.rate=.92;u.volume=1;if(!q)speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
 const SFX={
   fire(){if(!AC)return;const t=now();SFX.servo(.16,140,520,.03,t);SFX.clunk(1.1,t+.12);SFX.hiss(.35,.06,t+.16);noise(.3,{type:'bandpass',f1:300,f2:900,q:1.2,v:.08,a:.02,wet:.2,t:t+.12});tone(60,.3,{type:'square',lp:200,v:.18,f2:40,t:t+.12})},
   ice(i){if(!AC)return;const t=now();SFX.servo(.14,260,780,.026,t);SFX.relay(1,t+.1);SFX.metal(1250+Math.random()*200,.035,t+.12);noise(.12,{type:'highpass',f1:6000,v:.05,wet:.25,t:t+.12});SFX.clunk(.7,t+.12)},
@@ -721,7 +721,7 @@ function sweep(p){ratchet+=1;if(RM)return;UKC.value.copy(COL[p]);tiles.forEach((
 function impact(i,p){
   kick=Math.max(kick,.7);tiles[i].userData.press=clock;SFX.clunk(.9);SFX.servo(.14,320,820,.02,now()+.05);
   fxEl(p,i);sty(p)==='burst'?SFX.fire():SFX.ice(i);
-  const r3=run3At(i,p);if(r3.length&&!over){r3.forEach(j=>tiles[j].userData.fl=1.6);popup(i,'TRE PÅ RAD  +30',p);SFX.three();say('Three in a row!')}
+  const r3=run3At(i,p);if(r3.length&&!over){r3.forEach(j=>tiles[j].userData.fl=1.6);popup(i,'TRE PÅ RAD  +30',p);SFX.three();say('Tre på rad!')}
 }
 
 /* ---------- størrelse og kamera ---------- */
@@ -752,7 +752,7 @@ let RD=null;
 function start(){
   starter=opp(starter);rid++;resReady=false;$('res').classList.remove('show');
   for(let i=0;i<N*N;i++)if(objs[i])killPiece(i,'fade');
-  tiles.forEach((t,i)=>{t.userData.wave=0;t.userData.intro=RM?0:clock+.3+Math.hypot(Math.floor(i/N)-2,i%N-2)*.09+Math.random()*.05;t.userData.flip=0;t.rotation.x=0});SFX.assemble();{const n=SES.rounds.length+1,mp=['X','O'].find(q=>TGT-PTS[q]<=150&&PTS[q]>0);setTimeout(()=>{say('Round '+n+'. '+NAME[starter]+' starts.');if(mp)say('Match point for '+NAME[mp]+'!',1)},1100)}setTimeout(()=>doScan(new THREE.Color(.6,.85,1),starter==='X'?1:-1),700);
+  tiles.forEach((t,i)=>{t.userData.wave=0;t.userData.intro=RM?0:clock+.3+Math.hypot(Math.floor(i/N)-2,i%N-2)*.09+Math.random()*.05;t.userData.flip=0;t.rotation.x=0});SFX.assemble();{const n=SES.rounds.length+1,mp=['X','O'].find(q=>TGT-PTS[q]<=150&&PTS[q]>0);setTimeout(()=>{say('Runde '+n+'. '+NAME[starter]+' starter.');if(mp)say('Matchball for '+NAME[mp]+'!',1)},1100)}setTimeout(()=>doScan(new THREE.Color(.6,.85,1),starter==='X'?1:-1),700);
   cells=Array(N*N).fill('');turn=starter;over=false;win=null;mode=null;last=-1;moves=0;late=null;
   SU={X:0,O:0};FROZEN=null;Z.X.classList.remove('frozen');Z.O.classList.remove('frozen');
   used=CFG.special?{X:{block:0,remove:0},O:{block:0,remove:0}}:{X:{block:1,remove:1},O:{block:1,remove:1}};want={X:0,O:0};
@@ -768,7 +768,7 @@ function firstLock(i){return!over&&RD&&!RD.log.some(m=>m.kind==='piece')&&mode!=
 function pre(p){return{opp:new Set(thr(opp(p)).values()),mine:thr(p)}}
 let EN={X:0,O:0},SU={X:0,O:0},FROZEN=null;
 // supermåler: lades av gode trekk, full ved 100
-function charge(p,v,why){if(!v||over)return;const was=EN[p];EN[p]=Math.min(100,EN[p]+v);if(was<100&&EN[p]>=100){setTimeout(()=>{if(p===turn||!ONL||p===ME){popup(12,'SUPERANGREP KLART',p);SFX.three();say((EL[PE[p]].supEn||'Super')+' ready')}},500)}}
+function charge(p,v,why){if(!v||over)return;const was=EN[p];EN[p]=Math.min(100,EN[p]+v);if(was<100&&EN[p]>=100){setTimeout(()=>{if(p===turn||!ONL||p===ME){popup(12,'SUPERANGREP KLART',p);SFX.three();say(EL[PE[p]].sup+' klar')}},500)}}
 function canSuper(p){return CFG.special&&EN[p]>=100&&!SU[p]&&RD&&RD.log.filter(m=>m.kind!=='timeout').length>=2}
 function superOK(i,p){if(cells[i])return'Velg en tom rute';cells[i]=p;const w=W.some(l=>l.c.every(j=>cells[j]===p));cells[i]='';if(w)return'Superangrep kan ikke gi seier direkte';
   if(PE[p]==='fire'&&!adjOpp(i,p).length)return'Ildstorm må ligge inntil en motstanderbrikke';return''}
@@ -784,7 +784,7 @@ function rec(i,p,kind,P,ms,won){if(!RD)return;const tags=[];let nt=0;
   const w={SUPERANGREP:30,VINNERTREKK:100,GAFFEL:60,BLOKKERING:45,'BLOKKERING MED STEIN':40,'BRØT TRUSSEL':45,TRUSSEL:25,'TRE PÅ RAD':20};
   const sc=tags.reduce((a,t)=>a+(w[t]||0),0)+(LIM-ms)/LIM*10;
   RD.log.push({n:RD.log.length+1,p,i,ms,kind,tags,nt,sc});netLog(i,kind==='piece'?'p':kind==='stone'?'b':kind==='super'?'u':'r',ms);
-  if(tags.includes('GAFFEL'))setTimeout(()=>say('Double threat!'),400);else if(tags.includes('BLOKKERING')&&Math.random()<.5)setTimeout(()=>say(['Blocked!','Denied!','Not today!'][Math.random()*3|0]),400);
+  if(tags.includes('GAFFEL'))setTimeout(()=>say('Dobbel trussel!'),400);else if(tags.includes('BLOKKERING')&&Math.random()<.5)setTimeout(()=>say(['Blokkert!','Stoppet!','Ikke i dag!'][Math.random()*3|0]),400);
   if(kind!=='super'){let g=kind==='piece'?8:0;if(tags.includes('GAFFEL')||tags.includes('TRUSSEL'))g+=15;if(tags.some(t=>/BLOKK|BRØT/.test(t)))g+=30;if(tags.includes('TRE PÅ RAD'))g+=35;if(CFG.sec&&ms<2000)g+=5;charge(p,g)}
   if(tags.some(t=>/BLOKK|BRØT/.test(t))){const me2=p;setTimeout(()=>{popup(i,'BLOKKERT  +15',me2);SFX.relay();SFX.metal(900,.03)},kind==='piece'?330:120)}}
 
@@ -833,17 +833,17 @@ function doSuper(i,fromCPU){
   const P0=pre(p),ms0=logMove(1),E=EL[PE[p]];cells[i]=p;last=i;moves++;RD.placed[p]++;
   let tgt=-1;if(PE[p]==='fire'){tgt=burnTarget(i,p);cells[tgt]=''}
   rec(i,p,'super',P0,ms0);EN[p]=0;SU[p]=1;mode=null;
-  if(!RM){slowT=performance.now()}kick=1.3;ratchet+=3;SFX.superA(p);say((E.supEn||'Super attack')+'!');vib([40,40,120]);
+  if(!RM){slowT=performance.now()}kick=1.3;ratchet+=3;SFX.superA(p);say(E.sup+'!');vib([40,40,120]);
   popup(i,E.sup.toUpperCase()+'!',p,1);ringAt(cpos(i),COL[p].getHex(),9,1.4);
   const pc=makePiece(p,i);const boom=()=>{ripple(i);fxEl(p,i,60,1.6);tiles.forEach((t,j)=>{const d=Math.hypot(Math.floor(j/N)-Math.floor(i/N),j%N-i%N);t.userData.wave=0;setTimeout(()=>{t.userData.fl=Math.max(t.userData.fl,1.2-d*.2)},d*70)})};
   if(pc.drop)pc.onImpact=boom;else boom();
   if(tgt>=0){setTimeout(()=>{const a=cpos(i),b=cpos(tgt);for(let k=0;k<26;k++){const t=k/26,[r,g,bb]=pick(p==='X'?'fire':'ice');emit({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t,z:.4,vz:rnd(.5,1.5),life:rnd(.4,.8),size:rnd(.1,.2),r,g,b:bb})}
-    killPiece(tgt,'douse');fxDouse(tgt,p);SFX.douse();popup(tgt,'BRENT!',p);say('Burned!',1)},420)}
+    killPiece(tgt,'douse');fxDouse(tgt,p);SFX.douse();popup(tgt,'BRENT!',p);say('Brent!',1)},420)}
   if(PE[p]==='ice'){FROZEN=opp(p);Z[opp(p)].classList.add('frozen');popup(i,'MOTSTANDEREN\nFRYSES',p)}
   next();
 }
 function next(){late=null;want={X:0,O:0};if(cells.every(Boolean)){end('D');return}if(dead()){end('D',null,1);return}turn=opp(turn);
-  if(FROZEN===turn){const fz=turn;FROZEN=null;setTimeout(()=>{Z[fz].classList.remove('frozen')},1200);popup(12,'FROSSET\nSTÅR OVER',fz);say('Frozen! Turn skipped.');SFX.metal(1600,.05);SFX.hiss(.6,.06);turn=opp(turn)}
+  if(FROZEN===turn){const fz=turn;FROZEN=null;setTimeout(()=>{Z[fz].classList.remove('frozen')},1200);popup(12,'FROSSET\nSTÅR OVER',fz);say('Frosset! Står over.');SFX.metal(1600,.05);SFX.hiss(.6,.06);turn=opp(turn)}
   arm();render();sweep(turn);cpuTurn()}
 // låst brett: ingen kan lenger få fire på rad (tar hensyn til Smelt/Slukk som ikke er brukt)
 function dead(){for(const l of W){if(l.c.some(j=>cells[j]==='B'))continue;for(const p of['X','O']){const n=l.c.filter(j=>cells[j]===opp(p)).length;if(!n||(n===1&&!used[p].remove))return false}}return true}
@@ -859,7 +859,7 @@ function end(w,lines,isDead){
   if(PTS.X>=TGT||PTS.O>=TGT)DUEL=PTS.X===PTS.O?(w==='D'?'X':w):PTS.X>PTS.O?'X':'O';
   render();
   const my=rid;
-  if(w==='D'){SFX.draw();say(isDead?'Board locked. Draw.':'Draw!');vib([20,60,20]);setTimeout(()=>my===rid&&showRes(),1100);return}
+  if(w==='D'){SFX.draw();say(isDead?'Brettet er låst. Uavgjort.':'Uavgjort!');vib([20,60,20]);setTimeout(()=>my===rid&&showRes(),1100);return}
   // seierssekvens: linjen tennes brikke for brikke, så en bølge, så resultatkortet
   const L=lines[0],order=L.t==='s'?[L.c[0],L.c[1],L.c[3],L.c[2]]:L.c.slice();
   win.cells.forEach(i=>{if(!order.includes(i))order.push(i)});
@@ -867,17 +867,17 @@ function end(w,lines,isDead){
   SFX.riser(t1/1000-.05);
   order.forEach((i,k)=>setTimeout(()=>{if(my!==rid)return;const d=objs[i];if(d)d.pulse=clock;tiles[i].userData.fl=1.6;
     ringAt(cpos(i),COL[w].getHex(),1.6,.6);fxEl(w,i,14,.6);SFX.bead(k,w);vib(12);if(k===order.length-1)popup(i,'FIRE PÅ RAD!',w,1)},450+k*step*1000));
-  setTimeout(()=>{if(my!==rid)return;winPulse=clock;SFX.surge(w);victoryTheme(w,!!DUEL);vib([40,60,90]);if(!RM){slowT=performance.now();tiles.forEach((t,j)=>{if(win.cells.includes(j))return;const d=Math.min(...win.cells.map(i=>Math.hypot(Math.floor(i/N)-Math.floor(j/N),i%N-j%N)));t.userData.flip=clock+.15+d*.09})}kick=1;ratchet+=4;doScan(COL[w],w==='X'?1:-1);say('Four in a row! '+NAME[w]+' wins the round!');if(R0.placed[w]<=4)say('Flawless victory!',1);else if(R0.comeback)say('What a comeback!',1);else if(R0.streak>=3)say(R0.streak+' wins in a row. Unstoppable!',1);
+  setTimeout(()=>{if(my!==rid)return;winPulse=clock;SFX.surge(w);vib([40,60,90]);if(!RM){slowT=performance.now();tiles.forEach((t,j)=>{if(win.cells.includes(j))return;const d=Math.min(...win.cells.map(i=>Math.hypot(Math.floor(i/N)-Math.floor(j/N),i%N-j%N)));t.userData.flip=clock+.15+d*.09})}kick=1;ratchet+=4;doScan(COL[w],w==='X'?1:-1);say('Fire på rad! '+NAME[w]+' vinner runden!');if(R0.placed[w]<=4)say('Feilfri seier!',1);else if(R0.comeback)say('For et comeback!',1);else if(R0.streak>=3)say(R0.streak+' seire på rad. Ustoppelig!',1);
     const c=new THREE.Vector3();win.cells.forEach(i=>c.add(cpos(i)));c.multiplyScalar(1/win.cells.length);
     ringAt(c,COL[w].getHex(),10,1.8);
     tiles.forEach((t,j)=>{const d=Math.min(...win.cells.map(i=>Math.hypot(Math.floor(i/N)-Math.floor(j/N),i%N-j%N)));t.userData.wave=clock+d*.1});
     win.cells.forEach(i=>fxEl(w,i,10,.9))},t1+120);
-  if(DUEL)setTimeout(()=>{if(my!==rid)return;SFX.crown();say(NAME[DUEL]+' is the duel champion!',1);winPulse=clock;objs.forEach((d,i)=>{if(d&&d.v===DUEL){d.pulse=clock;fxEl(DUEL,i,8,1)}})},t1+1200);
+  if(DUEL)setTimeout(()=>{if(my!==rid)return;SFX.crown();say(NAME[DUEL]+' er duellmester!',1);winPulse=clock;objs.forEach((d,i)=>{if(d&&d.v===DUEL){d.pulse=clock;fxEl(DUEL,i,8,1)}})},t1+1200);
   setTimeout(()=>my===rid&&showRes(),t1+(DUEL?2600:1700));
 }
 function timeout(){
   if(ONL)netLog(-1,'t',LIM);
-  running=false;calm();SFX.late();say('Time is up!');vib([80,40,80]);flash('rgba(120,0,10,.5)');
+  running=false;calm();SFX.late();say('Tiden er ute!');vib([80,40,80]);flash('rgba(120,0,10,.5)');
   if(RD){RD.to[turn]++;SES.to[turn]++}
   late=turn;mode=null;want={X:0,O:0};turn=opp(turn);arm();render();sweep(turn);cpuTurn();
 }
@@ -1035,7 +1035,7 @@ async function netOpen(role,code){
 function netSync(){
   const pp=otherPeer(),was=peerHere;peerHere=!!pp;PEERP=pp?pp.presence:null;chatMerge(pp);
   if(!ONL){ // lobby
-    if(pp&&!peerHere0){peerHere0=1;say('A challenger has arrived!')}
+    if(pp&&!peerHere0){peerHere0=1;say('En utfordrer har kommet!')}
     if(pp){netMsg=ROLE==='h'?`${String(pp.presence.nm||'Motstander')} er koblet til`:`Koblet til ${String(pp.presence.nm||'verten')}`;
       if(ROLE==='g'&&pp.presence.cfg){const c=pp.presence.cfg;CFG.sec=+c.sec;CFG.special=+c.special;TGT=+c.tgt}
       if(ROLE==='g'&&pp.presence.st==='go'&&pp.presence.D>0)beginOnline(pp.presence.D,pp.presence.R)}
@@ -1210,7 +1210,7 @@ function countdown(){
   if(DUEL||!SES.rounds.length){newDuel()}
   $('gate').classList.add('hide');body.classList.remove('gating');const cd=$('cd');cd.classList.add('show');
   const seq=['3','2','1','KAMP!'];
-  seq.forEach((t,k)=>setTimeout(()=>{cd.querySelectorAll('span').forEach(s=>{s.textContent=t;s.style.animation='none';void s.offsetWidth;s.style.animation=''});SFX.cnt(k===3);say(['Three','Two','One','Fight!'][k]);vib(k===3?[40,30,60]:20)},k*650));
+  seq.forEach((t,k)=>setTimeout(()=>{cd.querySelectorAll('span').forEach(s=>{s.textContent=t;s.style.animation='none';void s.offsetWidth;s.style.animation=''});SFX.cnt(k===3);say(['Tre','To','En','Kamp!'][k]);vib(k===3?[40,30,60]:20)},k*650));
   setTimeout(()=>{cd.classList.remove('show');if(ONL)startRoundFor(Rn);else{starter='O';start()}},seq.length*650+150);
 }
 function newDuel(){
@@ -1232,7 +1232,7 @@ function frame(nowMs){
     const sec=Math.ceil(left/1000);
     if(sec!==lastSec){lastSec=sec;z.querySelector('.sec').textContent=sec;if(sec<=3&&sec>0){SFX.tick(sec);vib(25)}}
     const d=left<3000?(3000-left)/3000:0;
-    if(d>0){if(!body.classList.contains('dr')){body.classList.add('dr');z.classList.add('hot');droneOn();say('Hurry!')}curD=d;rootS.setProperty('--d',d.toFixed(3));droneSet(d)}
+    if(d>0){if(!body.classList.contains('dr')){body.classList.add('dr');z.classList.add('hot');droneOn();say('Skynd deg!')}curD=d;rootS.setProperty('--d',d.toFixed(3));droneSet(d)}
     if(left<=0&&(!ONL||turn===ME))timeout();
   }
   U.uD.value+=(curD-U.uD.value)*.15;
