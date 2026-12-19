@@ -385,11 +385,11 @@ function startMusic(){
 }
 const PENT=[62,65,67,69,72,74,77];
 // robotstemme (bruker norsk stemme hvis enheten har en)
-let VOX=null;function pickVox(){try{const v=speechSynthesis.getVoices();VOX=v.find(x=>/^(nb|no|nn)/i.test(x.lang))||v.find(x=>/^en-GB/i.test(x.lang))||v.find(x=>/^en-(GB|US)/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null}catch(e){}}
+let VOX=null;function pickVox(){try{const v=speechSynthesis.getVoices();VOX=v.find(x=>/^en-GB/i.test(x.lang)&&/male|daniel|arthur|george|brian/i.test(x.name))||v.find(x=>/^en-(GB|US)/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null}catch(e){}}
 try{pickVox();speechSynthesis.onvoiceschanged=pickVox}catch(e){}
 function vdec(){}
-function say(k){try{if(!soundOn||!window.speechSynthesis)return;if(k!=='three'&&k!=='over')return;if(!VOX)pickVox();const nb=VOX&&/^(nb|no|nn)/i.test(VOX.lang);
-  const u=new SpeechSynthesisUtterance(k==='three'?(nb?'Tre på rad!':'Three in a row!'):'Game over!');if(VOX){u.voice=VOX;u.lang=VOX.lang}else u.lang='en-GB';u.pitch=.05;u.rate=.92;u.volume=1;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function say(k){try{if(!soundOn||!window.speechSynthesis)return;if(k!=='three'&&k!=='over')return;if(!VOX)pickVox();const nb=0;
+  const u=new SpeechSynthesisUtterance(k==='three'?(nb?'Tre på rad!':'Three in a row!'):'Game over!');if(VOX){u.voice=VOX;u.lang=VOX.lang}else u.lang='en-GB';u.pitch=.05;u.rate=.92;u.volume=1;if(speechSynthesis.speaking)speechSynthesis.cancel();speechSynthesis.resume();speechSynthesis.speak(u)}catch(e){}}
 const SFX={
   fire(){if(!AC)return;const t=now();SFX.servo(.16,140,520,.03,t);SFX.clunk(1.1,t+.12);SFX.hiss(.35,.06,t+.16);noise(.3,{type:'bandpass',f1:300,f2:900,q:1.2,v:.08,a:.02,wet:.2,t:t+.12});tone(60,.3,{type:'square',lp:200,v:.18,f2:40,t:t+.12})},
   ice(i){if(!AC)return;const t=now();SFX.servo(.14,260,780,.026,t);SFX.relay(1,t+.1);SFX.metal(1250+Math.random()*200,.035,t+.12);noise(.12,{type:'highpass',f1:6000,v:.05,wet:.25,t:t+.12});SFX.clunk(.7,t+.12)},
