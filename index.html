@@ -72,7 +72,13 @@ background:linear-gradient(180deg,rgba(14,18,32,.78),rgba(8,10,20,.62));border:1
 .rb{width:34px;height:34px;border-radius:10px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03);font-weight:700;display:grid;place-items:center}
 .rb svg,.cards svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .cards{grid-column:2/4;display:flex;gap:6px}
-.cards button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;min-height:42px;border-radius:10px;border:1px solid color-mix(in srgb,var(--pc) 30%,transparent);background:rgba(255,255,255,.03);font-weight:600;font-size:12.5px;letter-spacing:.02em;white-space:nowrap;transition:background .25s,color .25s,opacity .25s,transform .15s,box-shadow .25s}
+.cards .sup{position:relative;overflow:hidden;border-color:color-mix(in srgb,var(--pc) 55%,transparent)!important}
+.cards .sup span{position:relative}.cards .sup .enf{position:absolute;left:0;top:0;bottom:0;width:var(--e,0%);background:linear-gradient(90deg,color-mix(in srgb,var(--pc) 25%,transparent),color-mix(in srgb,var(--pc) 55%,transparent));transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.cards .sup.full{color:#04050a;animation:supp 1s ease-in-out infinite}.cards .sup.full .enf{background:var(--pc)}
+.cards .sup.full:disabled{animation:none;opacity:.6}
+@keyframes supp{50%{box-shadow:0 0 22px 2px var(--pc)}}
+.zone.frozen::after{opacity:1}.zone.frozen{box-shadow:inset 0 0 40px -6px #9fe6ff,0 0 0 2px #9fe6ff!important}
+.cards button{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;min-height:42px;border-radius:10px;font-size:12px!important;border:1px solid color-mix(in srgb,var(--pc) 30%,transparent);background:rgba(255,255,255,.03);font-weight:600;font-size:12.5px;letter-spacing:.02em;white-space:nowrap;transition:background .25s,color .25s,opacity .25s,transform .15s,box-shadow .25s}
 .cards button:active:not(:disabled){transform:scale(.94)}
 .cards button.act{background:var(--pc);color:#04050a;box-shadow:0 0 18px var(--pc)}
 .cards button:disabled{opacity:.25;cursor:default}
@@ -177,7 +183,7 @@ body.nospec .cards [data-m]{display:none}
 <div class="ov" id="ov"><div class="card" id="card">
 <h2>Ild mot is</h2>
 <p>Legg skjermen mellom dere. Ild sitter nederst, is øverst.</p>
-<p><b>Vinn</b> med fire på rad (vannrett, loddrett eller diagonalt). Får du samtidig et 2x2-kvadrat, fem på rad eller to firere, gir det bonus.</p><p><b>Åpningsregel</b>: Første brikke i hver runde kan ikke legges i de ni midterste rutene. <b>Forsvar</b>: Hver blokkering av en trussel gir 15 poeng.</p><p><b>Tre på rad</b> gir 30 poeng hver – også når ingen vinner. Kan ingen lenger få fire på rad, er brettet låst og runden slutter.</p>
+<p><b>Vinn</b> med fire på rad (vannrett, loddrett eller diagonalt). Får du samtidig et 2x2-kvadrat, fem på rad eller to firere, gir det bonus.</p><p><b>Superangrep</b>: Supermåleren lades av gode trekk (brikker, trusler, blokkeringer, tre på rad) og når du taper en runde. Full måler gir ett superangrep per runde, men ikke i rundens første trekk, og det kan aldri gi seier direkte. <b>Ildstorm</b> setter en flamme inntil en motstanderbrikke og brenner den bort. <b>Frostbølge</b> setter en iskrystall og fryser motstanderen, som står over neste trekk.</p><p><b>Åpningsregel</b>: Første brikke i hver runde kan ikke legges i de ni midterste rutene. <b>Forsvar</b>: Hver blokkering av en trussel gir 15 poeng.</p><p><b>Tre på rad</b> gir 30 poeng hver – også når ingen vinner. Kan ingen lenger få fire på rad, er brettet låst og runden slutter.</p>
 <p><b>Klokke</b>: Du har 7 sekunder på hvert trekk. Går tiden ut, mister du turen.</p>
 <p><b>Stein</b>: Sett en stein i en tom rute, så ingen kan bruke den. <b>Angrepskort</b> (for eksempel Brenn eller Frys): Fjern én av motstanderens brikker. Kortene bruker opp turen din og kan brukes én gang per runde.</p>
 <p>Den som starter bytter for hver runde, og begge må trykke «Ny runde» for å avbryte en runde. Klokken står stille mens dette vinduet er åpent.</p>
@@ -297,8 +303,8 @@ const $=id=>document.getElementById(id),body=document.body,rootS=document.docume
 const N=5,RM=matchMedia('(prefers-reduced-motion: reduce)').matches;let LIM=7000;const CFG={mode:'2p',diff:'m',sec:7,special:1};
 // elementer spillerne kan velge
 const EL={
- fire:{n:'Ild',hex:'#ff6a1f',hex2:'#ffc04d',c:[1,.42,.12],pal:[[1,.55,.15],[1,.8,.35],[1,.35,.08]],st:'burst',kind:'orb',m:['#8c0500','#ff5208','#ffd36b'],verb:'Brenn',vinf:'brenne',def:'Ilden',win:'brant seg gjennom'},
- ice:{n:'Is',hex:'#5fd4ff',hex2:'#d4f6ff',c:[.37,.83,1],pal:[[.55,.88,1],[.85,.97,1],[.35,.7,1]],st:'shard',kind:'crystal',m:['#05186a','#52d1ff','#e6faff'],verb:'Frys',vinf:'fryse',def:'Isen',win:'frøs fast'},
+ fire:{n:'Ild',hex:'#ff6a1f',hex2:'#ffc04d',c:[1,.42,.12],pal:[[1,.55,.15],[1,.8,.35],[1,.35,.08]],st:'burst',kind:'orb',m:['#8c0500','#ff5208','#ffd36b'],verb:'Brenn',vinf:'brenne',sup:'Ildstorm',def:'Ilden',win:'brant seg gjennom'},
+ ice:{n:'Is',hex:'#5fd4ff',hex2:'#d4f6ff',c:[.37,.83,1],pal:[[.55,.88,1],[.85,.97,1],[.35,.7,1]],st:'shard',kind:'crystal',m:['#05186a','#52d1ff','#e6faff'],verb:'Frys',vinf:'fryse',sup:'Frostbølge',def:'Isen',win:'frøs fast'},
  gamma:{n:'Gamma',hex:'#ffd21f',hex2:'#fff3a0',c:[1,.82,.12],pal:[[1,.9,.2],[.8,1,.3],[1,1,.6]],st:'burst',kind:'atom',m:['#4a3000','#ffb800','#f4ff9a'],verb:'Bestrål',vinf:'bestråle',def:'Gamma',win:'strålte seg til seier'},
  krypto:{n:'Krypto',hex:'#3dff8a',hex2:'#b6ffd2',c:[.24,1,.54],pal:[[.3,1,.55],[.7,1,.8],[.1,.85,.4]],st:'shard',kind:'shard',m:['#003a1a','#2bff7a','#d8ffe6'],verb:'Knus',vinf:'knuse',def:'Krypto',win:'knuste all motstand'},
  void:{n:'Mørke',hex:'#a35bff',hex2:'#dcc2ff',c:[.64,.36,1],pal:[[.65,.35,1],[.85,.6,1],[.4,.15,.9]],st:'shard',kind:'void',m:['#14002e','#8a3dff','#e8d6ff'],verb:'Sluk',vinf:'sluke',def:'Mørket',win:'slukte brettet'},
@@ -324,7 +330,7 @@ const NAME={X:'Ild',O:'Is'};let TGT=1000,DUEL=null;const PTS={X:0,O:0};
 const zoneHTML=p=>`<div class="mk"><span class="orb" id="mk${p}"></span><svg class="ring" viewBox="0 0 64 64"><circle class="bg" pathLength="1" cx="32" cy="32" r="30"/><circle class="fg" pathLength="1" cx="32" cy="32" r="30"/></svg><span class="sec"></span></div>
 <div><div class="nm" id="nmz${p}">${p==='X'?'ILD':'IS'}</div><div class="st" id="st${p}"></div><div class="sc"><b id="pt${p}">0</b> poeng · Seire <b id="w${p}">0</b></div></div>
 <div class="tr"><button class="rb chatb" aria-label="Chat"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg><span class="ub"></span></button><button class="rb snd" aria-label="Lyd av/på">${IC.on}</button><button class="rb" data-h="${p}" aria-label="Regler">?</button></div>
-<div class="cards"><button data-p="${p}" data-m="block">${IC.stone}<span>Stein</span></button><button data-p="${p}" data-m="remove">${p==='X'?IC.melt:IC.douse}<span id="rmv${p}"></span></button><button class="nr" data-n="${p}">${IC.nr}<span>Ny runde</span></button></div>`;
+<div class="cards"><button data-p="${p}" data-m="block">${IC.stone}<span>Stein</span></button><button data-p="${p}" data-m="remove">${p==='X'?IC.melt:IC.douse}<span id="rmv${p}"></span></button><button class="sup" data-p="${p}" data-m="super"><i class="enf"></i><span id="sup${p}">Super</span></button><button class="nr" data-n="${p}">${IC.nr}<span>Ny runde</span></button></div>`;
 $('zX').innerHTML=zoneHTML('X');$('zO').innerHTML=zoneHTML('O');
 const Z={X:$('zX'),O:$('zO')};
 
@@ -414,6 +420,9 @@ const SFX={
   hiss(d=1,v=.08,t){if(!AC)return;noise(d,{type:'highpass',f1:2600,f2:500,v,a:.01,wet:.35,t})},
   relay(v=1,t){if(!AC)return;t=t??now();noise(.012,{type:'bandpass',f1:3600,q:9,v:.2*v,t});noise(.012,{type:'bandpass',f1:3000,q:9,v:.14*v,t:t+.045})},
   bleeps(n=12,d=.9){if(!AC)return;const t=now();for(let k=0;k<n;k++)tone(500+Math.random()*1400,.05,{type:'square',v:.012,lp:2600,t:t+k*d/n,wet:.2})},
+  superA(p){if(!AC)return;const t=now();SFX.servo(.5,90,600,.04,t);noise(.55,{type:'highpass',f1:300,f2:4000,v:.1,swell:1,wet:.5,t});
+    tone(38,2.6,{f2:26,v:.7,wet:.4,t:t+.5});SFX.metal(110,.1,t+.5);SFX.clunk(1.5,t+.5);SFX.hiss(1.4,.12,t+.55);
+    if(sty(p)==='burst')noise(2.2,{f1:150,f2:1100,v:.2,a:.1,wet:.5,t:t+.5});else{noise(2.6,{type:'bandpass',f1:7000,q:1.4,v:.07,a:.3,wet:.85,t:t+.5});[2637,3520,4186].forEach((f,k)=>tone(f,2.4,{v:.014,a:.05,wet:.9,t:t+.55+k*.1}))}},
   whoosh(p){if(!AC)return;noise(.3,{type:'bandpass',f1:p==='X'?2600:4800,f2:450,q:1.1,v:.07,swell:1,wet:.3})},
   three(){if(!AC)return;const t=now();[0,1,2].forEach(k=>{tone(700+k*260,.06,{type:'square',lp:2600,v:.03,t:t+k*.08,wet:.2});SFX.relay(.6,t+k*.08)});SFX.servo(.3,300,1100,.02,t+.05)},
   swish(){if(!AC)return;SFX.servo(.32,170,430,.022);SFX.relay(.7,now()+.3)},
@@ -716,6 +725,7 @@ function start(){
   for(let i=0;i<N*N;i++)if(objs[i])killPiece(i,'fade');
   tiles.forEach((t,i)=>{t.userData.wave=0;t.userData.intro=RM?0:clock+.3+Math.hypot(Math.floor(i/N)-2,i%N-2)*.09+Math.random()*.05;t.userData.flip=0;t.rotation.x=0});SFX.assemble();setTimeout(()=>doScan(new THREE.Color(.6,.85,1),starter==='X'?1:-1),700);
   cells=Array(N*N).fill('');turn=starter;over=false;win=null;mode=null;last=-1;moves=0;late=null;
+  SU={X:0,O:0};FROZEN=null;Z.X.classList.remove('frozen');Z.O.classList.remove('frozen');
   used=CFG.special?{X:{block:0,remove:0},O:{block:0,remove:0}}:{X:{block:1,remove:1},O:{block:1,remove:1}};want={X:0,O:0};
   RD={t0:performance.now(),tm:{X:[],O:[]},to:{X:0,O:0},cards:{X:0,O:0},placed:{X:0,O:0},log:[]};
   arm();render();setTimeout(cpuTurn,1400);
@@ -727,15 +737,25 @@ function thr(p){const m=new Map();for(const l of W){let n=0,e=-1,bad=0;for(const
 // åpningsregel: første brikke i runden kan ikke legges i de ni midterste rutene
 function firstLock(i){return!over&&RD&&!RD.log.some(m=>m.kind==='piece')&&mode!=='block'&&mode!=='remove'&&CENTER.has(i)&&!cells[i]}
 function pre(p){return{opp:new Set(thr(opp(p)).values()),mine:thr(p)}}
+let EN={X:0,O:0},SU={X:0,O:0},FROZEN=null;
+// supermåler: lades av gode trekk, full ved 100
+function charge(p,v,why){if(!v||over)return;const was=EN[p];EN[p]=Math.min(100,EN[p]+v);if(was<100&&EN[p]>=100){setTimeout(()=>{if(p===turn||!ONL||p===ME){popup(12,'SUPERANGREP KLART',p);SFX.three();say(EL[PE[p]].sup+' klar')}},500)}}
+function canSuper(p){return CFG.special&&EN[p]>=100&&!SU[p]&&RD&&RD.log.filter(m=>m.kind!=='timeout').length>=2}
+function superOK(i,p){if(cells[i])return'Velg en tom rute';cells[i]=p;const w=W.some(l=>l.c.every(j=>cells[j]===p));cells[i]='';if(w)return'Superangrep kan ikke gi seier direkte';
+  if(PE[p]==='fire'&&!adjOpp(i,p).length)return'Ildstorm må ligge inntil en motstanderbrikke';return''}
+function adjOpp(i,p){const r=Math.floor(i/N),c=i%N,o=[];for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){if(!dr&&!dc)continue;const rr=r+dr,cc=c+dc;if(rr<0||cc<0||rr>=N||cc>=N)continue;const j=rr*N+cc;if(cells[j]===opp(p))o.push(j)}return o}
+function burnTarget(i,p){const o=opp(p),c=adjOpp(i,p);let best=c[0],bs=-1;for(const j of c){const s=W.filter(l=>l.c.includes(j)&&!l.c.some(k=>cells[k]===p||cells[k]==='B')).reduce((a,l)=>a+l.c.filter(k=>cells[k]===o).length,0);if(s>bs){bs=s;best=j}}return best}
 function rec(i,p,kind,P,ms,won){if(!RD)return;const tags=[];let nt=0;
-  if(kind==='piece'){const now=thr(p),fresh=new Set();now.forEach((e,k)=>{if(!P.mine.has(k))fresh.add(e)});nt=fresh.size;
+  if(kind==='super')tags.push('SUPERANGREP');
+  if(kind==='piece'||kind==='super'){const now=thr(p),fresh=new Set();now.forEach((e,k)=>{if(!P.mine.has(k))fresh.add(e)});nt=fresh.size;
     if(won)tags.push('VINNERTREKK');if(fresh.size>=2)tags.push('GAFFEL');else if(fresh.size)tags.push('TRUSSEL');
     if(P.opp.has(i))tags.push('BLOKKERING');if(run3At(i,p).length)tags.push('TRE PÅ RAD')}
   if(kind==='stone'&&P.opp.has(i))tags.push('BLOKKERING MED STEIN');
   if(kind==='remove'&&P.brk)tags.push('BRØT TRUSSEL');
-  const w={VINNERTREKK:100,GAFFEL:60,BLOKKERING:45,'BLOKKERING MED STEIN':40,'BRØT TRUSSEL':45,TRUSSEL:25,'TRE PÅ RAD':20};
+  const w={SUPERANGREP:30,VINNERTREKK:100,GAFFEL:60,BLOKKERING:45,'BLOKKERING MED STEIN':40,'BRØT TRUSSEL':45,TRUSSEL:25,'TRE PÅ RAD':20};
   const sc=tags.reduce((a,t)=>a+(w[t]||0),0)+(LIM-ms)/LIM*10;
-  RD.log.push({n:RD.log.length+1,p,i,ms,kind,tags,nt,sc});netLog(i,kind==='piece'?'p':kind==='stone'?'b':'r',ms);
+  RD.log.push({n:RD.log.length+1,p,i,ms,kind,tags,nt,sc});netLog(i,kind==='piece'?'p':kind==='stone'?'b':kind==='super'?'u':'r',ms);
+  if(kind!=='super'){let g=kind==='piece'?8:0;if(tags.includes('GAFFEL')||tags.includes('TRUSSEL'))g+=15;if(tags.some(t=>/BLOKK|BRØT/.test(t)))g+=30;if(tags.includes('TRE PÅ RAD'))g+=35;if(CFG.sec&&ms<2000)g+=5;charge(p,g)}
   if(tags.some(t=>/BLOKK|BRØT/.test(t))){const me2=p;setTimeout(()=>{popup(i,'BLOKKERT  +15',me2);SFX.relay();SFX.metal(900,.03)},kind==='piece'?330:120)}}
 
 function render(){
@@ -749,10 +769,11 @@ function render(){
     else if(ONL&&p!==ME&&!peerHere)s='Frakoblet – venter …';
     else if(ONL&&p!==ME&&me)s='Motstanderen tenker …';
     else if(me&&isCPU(p))s='Tenker …';
-    else if(me)s=mode==='block'?'Velg rute for steinen':mode==='remove'?'Velg brikke å '+EL[PE[p]].vinf:'Din tur';
+    else if(me)s=mode==='super'?'Velg rute for '+EL[PE[p]].sup:mode==='block'?'Velg rute for steinen':mode==='remove'?'Velg brikke å '+EL[PE[p]].vinf:'Din tur';
     else s=late===p?'For sent! Turen gikk videre':want[p]?'Venter på svar':'Motstanderens tur';
     $('st'+p).textContent=s;$('w'+p).textContent=score[p];$('pt'+p).textContent=PTS[p];
-    z.querySelectorAll('[data-m]').forEach(b=>{const m=b.dataset.m;b.disabled=over||!me||!!used[p][m];b.classList.toggle('used',!!used[p][m]);b.classList.toggle('act',me&&mode===m)});
+    const sb=z.querySelector('.sup');sb.style.setProperty('--e',EN[p]+'%');sb.classList.toggle('full',EN[p]>=100&&!SU[p]);$('sup'+p).textContent=EN[p]>=100&&!SU[p]?EL[PE[p]].sup:'Super '+EN[p]+'%';sb.style.display=CFG.special?'':'none';
+    z.querySelectorAll('[data-m]').forEach(b=>{const m=b.dataset.m;if(m==='super'){b.disabled=over||!me||!canSuper(p);b.classList.toggle('act',me&&mode===m);return}b.disabled=over||!me||!!used[p][m];b.classList.toggle('used',!!used[p][m]);b.classList.toggle('act',me&&mode===m)});
     const nr=z.querySelector('.nr');nr.querySelector('span').textContent=over?'Ny runde':want[p]?'Angre':want[opp(p)]?'Godta':'Ny runde';nr.classList.toggle('want',!!want[p]);
     if(!me||over)z.querySelector('.fg').style.strokeDashoffset=1;
   }
@@ -767,6 +788,7 @@ function play(i,fromCPU){
     const P0={brk:W.some(l=>l.c.includes(i)&&l.c.filter(j=>cells[j]===v).length===3&&l.c.some(j=>cells[j]===''))},ms0=logMove(1);cells[i]='';rec(i,turn,'remove',P0,ms0);used[turn].remove=1;mode=null;
     {const tp=opp(turn),k2=EL[PE[tp]].kind;if(k2==='crystal'||k2==='shard'){killPiece(i,'melt');fxMelt(i,tp);SFX.melt()}else{killPiece(i,'douse');fxDouse(i,turn);SFX.douse()}}
     vib(25);last=-1;next();return}
+  if(mode==='super'){doSuper(i,fromCPU);return}
   if(v)return;
   if(mode!=='block'&&firstLock(i)){SFX.relay();if(!fromCPU)popup(i,'IKKE MIDTEN\nI FØRSTE TREKK',turn);return}
   if(mode==='block'){const P0=pre(turn),ms0=logMove(1);cells[i]='B';rec(i,turn,'stone',P0,ms0);used[turn].block=1;mode=null;last=i;makePiece('B',i);fxStone(i);ripple(i);SFX.stone();vib(30);next();return}
@@ -776,13 +798,29 @@ function play(i,fromCPU){
   if(lines.length){end(turn,lines);return}
   next();
 }
-function next(){late=null;want={X:0,O:0};if(cells.every(Boolean)){end('D');return}if(dead()){end('D',null,1);return}turn=opp(turn);arm();render();sweep(turn);cpuTurn()}
+function doSuper(i,fromCPU){
+  const p=turn,err=superOK(i,p);if(err){SFX.relay();if(!fromCPU)popup(i,err.toUpperCase().replace(/ (KAN|MÅ)/,'\n$1'),p);return}
+  const P0=pre(p),ms0=logMove(1),E=EL[PE[p]];cells[i]=p;last=i;moves++;RD.placed[p]++;
+  let tgt=-1;if(PE[p]==='fire'){tgt=burnTarget(i,p);cells[tgt]=''}
+  rec(i,p,'super',P0,ms0);EN[p]=0;SU[p]=1;mode=null;
+  if(!RM){slowT=performance.now()}kick=1.3;ratchet+=3;SFX.superA(p);say(E.sup+'!');vib([40,40,120]);
+  popup(i,E.sup.toUpperCase()+'!',p,1);ringAt(cpos(i),COL[p].getHex(),9,1.4);
+  const pc=makePiece(p,i);const boom=()=>{ripple(i);fxEl(p,i,60,1.6);tiles.forEach((t,j)=>{const d=Math.hypot(Math.floor(j/N)-Math.floor(i/N),j%N-i%N);t.userData.wave=0;setTimeout(()=>{t.userData.fl=Math.max(t.userData.fl,1.2-d*.2)},d*70)})};
+  if(pc.drop)pc.onImpact=boom;else boom();
+  if(tgt>=0){setTimeout(()=>{const a=cpos(i),b=cpos(tgt);for(let k=0;k<26;k++){const t=k/26,[r,g,bb]=pick(p==='X'?'fire':'ice');emit({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t,z:.4,vz:rnd(.5,1.5),life:rnd(.4,.8),size:rnd(.1,.2),r,g,b:bb})}
+    killPiece(tgt,'douse');fxDouse(tgt,p);SFX.douse();popup(tgt,'BRENT!',p)},420)}
+  if(PE[p]==='ice'){FROZEN=opp(p);Z[opp(p)].classList.add('frozen');popup(i,'MOTSTANDEREN\nFRYSES',p)}
+  next();
+}
+function next(){late=null;want={X:0,O:0};if(cells.every(Boolean)){end('D');return}if(dead()){end('D',null,1);return}turn=opp(turn);
+  if(FROZEN===turn){const fz=turn;FROZEN=null;setTimeout(()=>{Z[fz].classList.remove('frozen')},1200);popup(12,'FROSSET\nSTÅR OVER',fz);SFX.metal(1600,.05);SFX.hiss(.6,.06);turn=opp(turn)}
+  arm();render();sweep(turn);cpuTurn()}
 // låst brett: ingen kan lenger få fire på rad (tar hensyn til Smelt/Slukk som ikke er brukt)
 function dead(){for(const l of W){if(l.c.some(j=>cells[j]==='B'))continue;for(const p of['X','O']){const n=l.c.filter(j=>cells[j]===opp(p)).length;if(!n||(n===1&&!used[p].remove))return false}}return true}
 
 function end(w,lines,isDead){
   const before=w==='D'?0:PTS[w]-PTS[opp(w)];
-  over=true;running=false;calm();mode=null;score[w]++;
+  over=true;running=false;calm();mode=null;score[w]++;FROZEN=null;Z.X.classList.remove('frozen');Z.O.classList.remove('frozen');if(w!=='D')EN[opp(w)]=Math.min(100,EN[opp(w)]+25);
   win={w,lines,cells:lines?[...new Set(lines.flatMap(l=>l.c))]:null};winT=clock;
   const R0={n:SES.rounds.length+1,w,dead:!!isDead,board:cells.slice(),log:RD.log,win:lines?[...new Set(lines.flatMap(l=>l.c))]:null,type:lines?lines[0].t:null,multi:lines&&lines.length>1,moves:RD.tm.X.length+RD.tm.O.length,dur:performance.now()-RD.t0,tm:RD.tm,to:RD.to,cards:RD.cards,comeback:w!=='D'&&before<=-150,placed:RD.placed};
   if(w==='D')SES.streak={p:null,n:0};else if(SES.streak.p===w)SES.streak.n++;else SES.streak={p:w,n:1};
@@ -909,6 +947,8 @@ function heur(e,p,hard){const o=opp(p),r=Math.floor(e/N),c=e%N;let sc=(2-Math.ma
   cells[e]=p;if(run3At(e,p).length)sc+=8;if(hard&&new Set(thr(p).values()).size>=2)sc+=300;cells[e]='';return sc}
 function aiMove(){
   const p=turn,o=opp(p),lv=CFG.diff,emp=[];for(let e=0;e<N*N;e++)if(!cells[e]&&!firstLock(e))emp.push(e);if(!emp.length)return null;
+  if(canSuper(p)&&lv!=='e'||canSuper(p)&&Math.random()<.4){let bi=-1,bs=-1e9;for(const e of emp){if(superOK(e,p))continue;cells[e]=p;const t=new Set(thr(p).values()).size;cells[e]='';const s=t*100+heur(e,p,1);if(s>bs){bs=s;bi=e}}
+    if(bi>=0&&(bs>=100||lv==='e'))return{i:bi,card:'super'}}
   const w=winCell(p);if(w>=0&&(lv!=='e'||Math.random()<.7))return{i:w};
   const ot=[...new Set(thr(o).values())];
   if(ot.length>=2&&lv!=='e'&&CFG.special&&!used[p].remove){
@@ -978,7 +1018,7 @@ function netSync(){
     let g=0;while(g++<40){const e=q.mv.find(x=>Array.isArray(x)&&x[0]===NC);if(!e||turn===ME||over)break;applyRemote(e)}}
 }
 function applyRemote(e){const[,i,k,ms]=e;APPLY=true;NETMS=+ms||0;
-  try{if(k==='t')timeout();else{mode=k==='b'?'block':k==='r'?'remove':null;play(+i,1)}}finally{APPLY=false;NETMS=null;mode=null}
+  try{if(k==='t')timeout();else{mode=k==='b'?'block':k==='r'?'remove':k==='u'?'super':null;play(+i,1)}}finally{APPLY=false;NETMS=null;mode=null}
 }
 function netLog(i,k,ms){if(ONL&&!APPLY){MV=MV.concat([[NC,i,k,Math.round(ms)]]);pub()}NC++}
 function startRoundFor(R){starter=opp(R%2?'X':'O');MV=[];NC=0;pub();start()}
@@ -1143,7 +1183,7 @@ function countdown(){
   setTimeout(()=>{cd.classList.remove('show');if(ONL)startRoundFor(Rn);else{starter='O';start()}},seq.length*650+150);
 }
 function newDuel(){
-  DUEL=null;PTS.X=PTS.O=0;score.X=score.O=score.D=0;
+  EN={X:0,O:0};DUEL=null;PTS.X=PTS.O=0;score.X=score.O=score.D=0;
   SES.rounds=[];SES.streak={p:null,n:0};SES.tm={X:[],O:[]};SES.to={X:0,O:0};SES.cards={X:0,O:0};
 }
 
